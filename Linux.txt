@@ -1,0 +1,72 @@
+==========================[Manajemen File dan Direktori]========================
+# Direktori
+pwd                       # Print Working Directory: Menampilkan direktori saat ini.
+ls                        # List: Menampilkan daftar file dan folder.
+ls -l                     # Menampilkan list dalam format detail (long format).
+ls -a                     # Menampilkan list termasuk file tersembunyi.
+mkdir folder_baru         # Membuat folder baru.
+
+# File
+touch namafile.ext        # Membuat file kosong baru.
+cat namafile.ext          # Menampilkan seluruh isi file.
+less namafile.ext         # Menampilkan isi file per halaman (keluar: 'q').
+head -N namafile.ext      # Menampilkan N baris awal file.
+tail -N namafile.ext      # Menampilkan N baris akhir file.
+tail -f logfile.log       # Menampilkan log secara real-time (follow).
+
+# Modifikasi & Pencarian
+rm namafile.ext           # Menghapus file.
+rm -r nama_folder/        # Menghapus folder dan isinya (recursive). **HATI-HATI!**
+cp file_lama file_baru    # Menyalin file.
+cp -r folder_lama/ folder_baru/ # Menyalin folder.
+mv nama_lama nama_baru    # Memindahkan ATAU mengubah nama file/folder.
+find . -name 'pola*'      # Mencari file di direktori saat ini (.).
+grep 'pola_teks' file.txt # Mencari teks di dalam file.
+grep -r 'teks' .          # Mencari teks secara rekursif di subfolder.
+grep -ri 'teks' .         # Mencari teks rekursif dan case-insensitive.
+
+
+==========================[Manajemen Pengguna dan Grup (Perlu sudo)]========================
+whoami                    # Menampilkan user yang sedang login.
+groups                    # Menampilkan grup dari user saat ini.
+
+# User
+sudo useradd -m username  # Membuat user baru dan direktori home-nya (-m).
+sudo passwd username      # Mengatur/mengubah password user.
+grep 'username' /etc/passwd # Cek keberadaan user.
+sudo userdel -r username  # Menghapus user dan home directory-nya (-r).
+
+# Group
+sudo groupadd groupname   # Membuat grup baru.
+grep 'groupname' /etc/group # Cek keberadaan grup.
+sudo usermod -aG groupname username # Menambahkan user ke grup tambahan (-aG).
+groups username           # Cek daftar grup dari user tertentu.
+sudo gpasswd -d user group # Menghapus user dari grup.
+sudo groupdel groupname   # Menghapus grup.
+
+==============================[Izin File (File Permission)]===============================
+ls -l namafile.ext        # Melihat izin file (rwx) dan kepemilikan.
+
+# Mengubah Izin (Mode)
+chmod 664 index.html      # Ubah izin file: Owner-rw, Group-rw, Other-r.
+chmod 755 skrip.sh        # Ubah izin skrip/folder menjadi dapat dieksekusi.
+
+# Mengubah Kepemilikan (Owner)
+sudo chown user_baru file.ext # Ubah pemilik file.
+sudo chown user:group file.ext # Ubah pemilik dan grup pemilik.
+sudo chgrp group_baru file.ext # Ubah grup pemilik saja.
+stat -c "%a %n" file.ext  # Melihat izin file dalam format angka (oktal).
+
+==============================[Manajemen Paket (APT - Debian/Ubuntu)]===============================
+sudo apt update           # Update daftar paket dari repositori. **(Wajib)**
+sudo apt install nama_app # Menginstal aplikasi/paket baru.
+sudo apt show nama_app    # Menampilkan detail aplikasi.
+sudo apt upgrade          # Mengupgrade semua paket yang terinstal.
+sudo apt remove nama_app  # Uninstall paket (meninggalkan config).
+sudo apt purge nama_app   # Uninstall paket dan file konfigurasinya.
+sudo apt autoremove       # Hapus dependensi yang tidak terpakai.
+
+==============================[Remote Server dan Transfer File]===============================
+ssh user@ip_server        # Login ke server remote. (e.g., ssh root@192.168.1.1)
+scp file.js user@ip_server:~ # Copy file ke server remote (ke direktori home).
+scp -r folder/ user@ip_server:~ # Copy folder ke server remote (recursive).

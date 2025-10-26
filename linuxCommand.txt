@@ -1,0 +1,168 @@
+===========Linux
+
+pwd 	= show whre at
+ls 	= show list
+mkdir	= make directory | mkdir folder
+touch	= make a file | touch index.html 
+rm	= remove file | rm index.html
+rm -r	= remove folder | rm -r folder/
+cp	= copy | cp file.ex file2.ex
+mv	= move | mv file.ex folder/ or ../
+cat	= show data | cat index.html
+find	= find . -name '*ex' or 'name*'
+grep	= mencari isi dari sebuah file
+	| grep -r 'Hello World' .  | (===)
+	| grep -ri 'Hello world'  . | (==)
+less	= show less index.html
+head	= show line atas | head -5 index.html
+tail	= show line bawah | tail -3 index.html
+
+
+----------------- Users & Groups --------------------
+$whoami = checking user login
+$groups	= groups checking list
+$sudo useradd -m 'username' = add user
+$sudo passwd 'username' = add pw
+$grep 'username' /etc/passwd = cek user
+$sudo groupadd 'goupname' = add group
+$grep 'groupname' /etc/group = cek grup
+$sudo usermod  -aG 'group name' 'username'
+  = add user to group
+$groups 'username' = cek grup dr username
+su - 'username' = login 
+$sudo gpasswd -d demo_user developer 
+ = remove user from group
+$sudo userdel -r demo_user  = delete user
+$sudo groupdel developer  = delete group
+
+------------------File permission
+d = directory
+r = read | Membaca
+w = write | Modif / rename / delete
+x = execute | bisa di eksecute
+
+d r w x r - x r - x
+d = directory
+r w x = permission for owner
+r - x = gup akses
+r - x = untuk orang lain
+
+0 = --- = No permission
+1 = --x = Hanya untuk eksekusi
+2 = -w- = bisa create, rename / delete
+3 = -wx = bis crd & eksekusi
+4 = r-- = read
+5 = r-x = read & eksekusi
+6 = rw- = read & cru
+7 rwx = semua akse
+
+
+cek dulu lodin as ls -l 'namafile.extention'
+untuk ubah permision bisa gunakan
+$chmod 'kode' 'namafile.extention'
+$chmod 664 index.html
+-rw-rw-r-- (izinya)
+
+ubah owner
+$chown 'username new owner' 'filename.extention'
+$chown udin index.js 
+
+untuk ganti user & group juga
+$sudo chown udin:group2 index.js
+
+untuk ganti group
+$sudo chgrp group3 index.js
+
+untuk mengatahui angka atau konver si permission ke angka 
+$ stat -c "%a %n" index.js
+
+Pattern
+644 = Reguler file
+755 = excecute file
+600 = private file (kaya kunci ssh/ github)
+700 = private directory
+
+
+------------------- Package Mangement
+$sudo apt update (biasakan update dulu)
+contoh install htop
+$sudo apt install htop
+
+$sudo apt show htop (menampilkan detail app)
+
+untuk upgrade
+$sudo apt upgrade
+
+untuk uninstall
+$sudo apt remove htop / nama apliaksi
+setelah hapus biasakan bersihkan semua file
+$sudo apt purge
+
+----------------Install virtual box
+aku skip
+
+
+------------------ Remote Server & File Transfer
+
+$ssh root@192.... (ip)
+nanti akan diminta password
+
+kemudian untuk mengkopi suatu file ke remote server bisa gunakan
+(scp ssh copy)
+$scp index.js /nama file root@192.... : ~
+(~) root directory
+
+untuk copy directory
+$scp -r namafolder/ root@192....:~
+
+Nanti akan ada ssh untuk keamanan agar tidak di brutforce
+(advance material)
+
+
+============GIT
+aturan git tiap kali commit harus tambahin tag contohnya
+[FIX]
+[FITURE] dll
+
+keluar dari (END) tekan "Q"
+
+git add nama file
+git add .
+git commit -m "[tag]"
+git log = cek log
+git diff = membandingkan perubahan file
+git clean -nd = tracking uncommit
+git clean -f 'nama file /folder' (force)
+git clean -f . = hapus semua untracking
+git restore --stage <file> untuk unstage
+
+---undo commit
+$git reset --soft HEAD~1 = mundur ke komit sebelumnya tapi perubahan tetap tersimpan di staging area
+$git reset --hard HEAD~1 = mundur ke commit sebelumnya dan menghapus semua perubahan
+$git reset HEAD^ = mundur ke commit sebelumnya tetapi perubahanya tersimpan di working directori
+~1 artinya mundur 1 commit kalo ~2 mundur 2 commit dst
+
+------branching
+
+$git branch = menampilkan branch
+$git branch <name> = membuat branch
+$git checkout <name> = pindah branch
+
+$git merge <name> = menggabungkan <branch> ke branch saat  ini
+(ada squash dll explore sendiri nanti)
+
+-----remote repositori
+git fetch (cek perubahan) lalu git merge
+git pull <origin> <branch>
+
+git stash save "informassion"  
+# untuk menyimpan perubahan lokal jika lupa pull  
+git pull
+
+git stash list  
+
+# kemudian apply perubahannya menggunakan  
+git stash apply stash@{index}  
+# contoh:
+git stash apply stash@{0}
+

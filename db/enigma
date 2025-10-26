@@ -1,0 +1,538 @@
+*DDL (Data Definition Language)
+1. Create = Membuat db/tbl
+2. Alter = Mengubah struktur db/tbl
+3. Drop = Menghapus db / tbl
+4. Rename = Mengganti nama
+5. Truncate = Menghapus / mengosongkan semua record / data yang tersimpan pada sebuah tabel
+
+
+1. CREATE DATABASE <nama>
+2. DROP DATABASE <nama>
+
+\l = mengecek list db
+\c <nama> = masuk ke db
+\d = list tabel (dalam db)
+\d <nama> = melihat struktur table
+varchar(n) = tex alfa numerik sepanjang n
+int = number
+date = tanggal
+cek di documentasi posgres
++++CONSTRAINT (aturan table)
++NOT NULL = komlom tidak boleh memiliki nilai NULL
++UNIQUE = Memastikan semua nilai dalam kolom berbeda
++PRIMARY Key = suatu nilai yang digunakan untuk mengidentifikasi suatu baris dalam tabel
++FOREIGN Key = Atribut dalam tabel yang merujuk ke Peimary Key dari tabel lain.
+
+
+*DML (Data Manipulation Language)
+1. Insert = Memasukan data 
+INSERT INTO <nama table> (thead)
+VALUES (isi)
+INSERT INTO mst_student (id, name, email, address, birth_date, major, entry_year)
+VALUES (1, 'Rizal', 'rizalsuryana@gmail.com', 'Depok', '1996-10-22', 'Ilmu Komputer', 2019);
+
+--Bisa juga
+INSERT INTO data_student (id, name, email, city, birth_date, major, entry_year)
+VALUES
+(6, 'Aulia', 'aulia@gmail.com', 'Jakarta', '1998-02-14', 'Teknik Informatika', 2020),
+(7, 'Bima', 'bima@gmail.com', 'Bandung', '1997-07-21', 'Sistem Informasi', 2018),
+(8, 'Citra', 'citra@gmail.com', 'Surabaya', '1999-11-05', 'Manajemen', 2021);
+
+ALTER DDL
+
+-- Disconect data base
+SELECT pg_terminate_backend(pid)
+FROM pg_stat_activity
+WHERE datname = 'enigma_university'; --<nama db>
+
+
+-- Ganti nama
+ALTER DATABASE enigma_university RENAME TO kampus_enigma;
+
+-- Ganti nama table
+ALTER TABLE mst_student RENAME TO data_student;
+
+-- Ganti nama column
+ALTER TABLE data_student RENAME COLUMN address TO city;
+
+-- Menambah Column Baru di dalam sebuah table
+ALTER TABLE <nama_table> ADD COLUMN <nama_column> <type data>;
+ALTER TABLE data_student ADD COLUMN gender varchar(1);
+
+-- Membuang column yang sudah ada pada table
+ALTER TABLE <nama_table> DROP COLUMN <nama_kolom>;
+ALTER TABLE data_student DROP COLUMN gender;
+
+-- Menetapkan suatu batasan pada kolom yang sudah ada
+-- contoh : menambahkan unique email
+ALTER TABLE <nama_table> ADD CONSTRAINT <nama_constraint> TIPE_CONSTRAINT(nama_kolm);
+ALTER TABLE data_student ADD CONSTRAINT unique_email UNIQUE(email);
+ALTER TABLE data_student ADD CONSTRAINT unique_name UNIQUE(name);
+
+-- Menghapus constrain / aturan batasan yang sudah ada
+ALTER TABLE <nama_table> DROP CONSTRAINT <nama_constraint>;
+ALTER TABLE data_student DROP CONSTRAINT unique_name;
+
+-- Memodifikasi Panjang dan type suatu data
+ALTER TABLE <nama_table> ALTER COLUMN <nama_column> TYPE <type_data_baru(panjang_data>
+ALTER TABLE data_student ALTER COLUMN entry_year TYPE varchar(4);
+ALTER TABLE data_student ALTER COLUMN name TYPE integer; --Gak bisa int nama krn int numerik
+
+
+-- Memofifikasi nullable
+ALTER TABLE data_student ALTER COLUMN city SET NOT NULL;
+
+
+
+
+2. Update = Memperbaharui data dlm tbl
+-- update all column
+UPDATE mst_student SET entry_year = 2015; 
+
+-- update berdasarkan id
+UPDATE mst_student SET address = 'Jakarta' WHERE id =3;
+
+-- Bisa sekaligus banyak berdasarkan ID misalnya
+UPDATE data_student
+SET tuition_fee = CASE id
+WHEN 1 THEN 10000000
+WHEN 3 THEN 7000000
+WHEN 2 THEN 8000000
+WHEN 4 THEN 8888000
+WHEN 9 THEN 5000000
+WHEN 16 THEN 6500000
+WHEN 18 THEN 7500000
+WHEN 17 THEN 8500000
+END
+WHERE id IN(1, 3, 2, 4, 9, 16, 18, 17);
+
+-- Berdasarkan id
+UPDATE mst_student SET address = 'Bangka', major = 'Ekonomi dan Bisniss' WHERE id =2;
+
+
+
+3. Delete = Menghapus data dr tbl
+-- Menghapus semua data pada tabel
+DELETE FROM mst_student;
+
+-- Hapus berdasarkan id
+DELETE FROM mst_student WHERE id = 4;
+
+
+
+*DQL (Data Query Language)
+1.Select = Menampilkan data yang ada pada database.
+
+-- Menampilkan kolom nama dan city dari table data student
+SELECT name, city FROM data_student;
+
+-- Menampilkan semua kolom
+SELECT * FROM data_student;
+
+-- Operasi aritmatika
+-- case: mengetahui seberapa lama siswa sudah berkuliah
+SELECT name, (2025-entry_year), entry_year FROM data_student;
+-- mengetahui berapa tahun dan berapa semester
+SELECT name, (2025-entry_year), ((2025-entry_year)*2), entry_year FROM data_student;
+-- ALIAS NAMA COLUMN
+SELECT name, (2025-entry_year) AS spent_year, ((2025-entry_year)*2) AS semester, entry_year FROM data_student;
+/*
+Mengurutkan data sesuai nama kolom
+ASC: ascending urutkan Kecil - Besar
+DEDC: descending terbesar - terkecil
+*/
+-- berdasarkan nama
+SELECT * FROM data_student ORDER BY name ASC;
+SELECT * FROM data_student ORDER BY name DESC;
+
+-- berdasarkan tanggal lahir
+SELECT * FROM data_student ORDER BY birth_date ASC;
+SELECT * FROM data_student ORDER BY birth_date DESC;
+
+-- berdasekan major & nama
+SELECT * FROM data_student ORDER BY major ASC, name DESC;
+
+-- Menampilkan siswa orang depok
+SELECT * FROM data_student WHERE city = 'Depok';
+
+-- Menampilkan mahasiswa angkatan sesudah 2018 ke atas
+SELECT * FROM data_student WHERE entry_year > 2018;
+-- OR , AND, IN, BETWEEN
+-- Menampilkan student angkatan 2019 dan orang depok
+-- menggunakan LOWER(<name>) untuk to lowercase
+SELECT * FROM data_student WHERE entry_year = 2019 AND LOWER(city) = 'depok';
+-- Menampilkan mahasiswa orang depok / orang jakarta
+-- menggunakan ILIKE bebas besar atau kecil hurufnya
+SELECT * FROM data_student WHERE city ILIKE 'jAkaRta' OR city = 'Depok';
+-- Bisa juga dengan in
+SELECT * FROM data_student WHERE LOWER(city) IN('jakarta', 'depok');
+-- contoh lain
+SELECT * FROM data_student WHERE entry_year = 2018 OR entry_year = 2021 OR entry_year = 2019;
+SELECT * FROM data_student WHERE entry_year IN(2018, 2021, 2019);
+
+-- Menampilkan mahasiswa angkatan student angakatan 18 - 21
+SELECT * FROM data_student WHERE entry_year >= 2018 AND entry_year <=2021;
+-- Bisa juga menggunakan BETWEEN
+SELECT * FROM data_student WHERE entry_year BETWEEN 2018 AND 2021;
+
+/*
+LIKE
+bisa gunakan ILIKE untuk (mengabaikan kapital huruf)
+% => mewakili nol, satu, atau beberapa angka/karakter
+_ => mewakili satu angka / karakter
+*/
+
+-- Menampilkan nama mahasiswa berawalan hurup R
+SELECT * FROM data_student WHERE name LIKE 'R%';
+-- nama student berakhiran huruf a
+SELECT * FROM data_student WHERE name LIKE '%a';
+-- Nama studen yang mengandung huruf 'it' di tengah
+SELECT * FROM data_student WHERE name LIKE '%it%';
+
+-- Menampilkan nama student yang diawali 1 huruf apapun dan mengandung huruf 'izal' setalahnya
+SELECT * FROM data_student WHERE name LIKE '_izal';
+-- Menampilkan nama student yang tidak diawali dengan huruf 'R'
+SELECT * FROM data_student WHERE name NOT LIKE 'R%';
+
+-- ALTER TABLE data_student ALTER COLUMN city DROP NOT NULL;
+-- INSERT INTO data_student (id, name, email, birth_date, major, entry_year)
+-- VALUES(16, 'Andi', 'andi@gmail.com', '1999-02-02', 'Sistem Informasi', 2023),
+-- (17, 'Anda', 'anda@gmail.com', '2001-01-01', 'Teknik Nuklir', 2024);
+
+-- === NULL TRIVIA
+SELECT * FROM data_student WHERE city IS NULL;
+-- NULL  != string kosong
+SELECT * FROM data_student WHERE city = '';
+
+/*
+* SELECT LIMIT => menentukan jumlah data yang diambil atau ditampilkan
+SELECT column1, column2, columnN FROM table_name LIMIT {jumlah baris}
+* SELECT OFFSET => melompati sejumlah data diawal
+SELECT column1, column2, columnN FROM table_name OFFSET {jumlah baris}
+*/
+
+-- Menampilkan 5 data pertama saja
+SELECT * FROM data_student LIMIT 5;
+
+-- Mengabaikan 5 data pertama dan menampilkan data setelahnya
+SELECT * FROM data_student OFFSET 5;
+
+
+/*
+-- LIMIT & OFFSET
+SELECT column1, column2, columnN FROM table_name LIMIT {no of rows} OFFSET {no of rows}
+*/
+-- Manampilkan data ke 6 sampai 10
+SELECT * FROM data_student LIMIT 5 OFFSET 5;
+
+-- Pagging halaman web, misalkan perhalaman hanya menampilkan 3 data
+SELECT * FROM data_student LIMIT 3 OFFSET 0*3;
+SELECT * FROM data_student LIMIT 3 OFFSET 1*3;
+SELECT * FROM data_student LIMIT 3 OFFSET 2*3
+
+
+/*
+* SELECT DISTINCT => menampilkan unique values dari sebuah kolom
+SELECT FROM column1, column2, columnN FROM table_name
+*/
+-- Menampilkan semua kota asal student (kota yang sama hanya akan tampil 1)
+SELECT DISTINCT city FROM data_student;
+
+/*
+* SELECT GROUP BY => mengelompokkan data yang sama atau identik
+SELECT column1, column2, columnN FROM table_name GROUP BY column1, column2, columnN
+*/
+SELECT city FROM data_student GROUP BY city;
+
+
+
+*DCL (Data Control Language)
+Berhubungan dengan hak ases dan kontrol database
+1. Grant
+2. Revoke
+
++++
+
+
+-- AGGREGATE function
+-- AGGREGAT => fungsi yang melakukan perhitungan pada satu set nilai dan mengambalikan bilangan tunggal
+-- Buka dokumentasi posgress tentang aggregat function
+
+-- COUNT(nama_column / * / number)
+-- menampilkan jumlah record di kolom tution_fee
+SELECT COUNT(tuition_fee) FROM data_student;
+
+-- Menampilkan semua jumlah record
+SELECT COUNT(*) FROM data_student;
+
+-- menggunakan alias (thead/nama column)
+SELECT COUNT(*) AS jumlah_siswa FROM data_student;
+
+-- AVG => Mengambalikan nilai rata-rata dalam sebuah column
+/*
+SELECT AVG(column_name)
+FROM table_name
+*/
+
+-- Menampilkan rata-rata nilai
+SELECT AVG(tuition_fee) FROM data_student;
+-- Menggunakan alias
+SELECT AVG(tuition_fee) AS rata_rata_biaya_kuliah FROM data_student;
+
+/* 
+Bisa gunakan ROUND() untuk membulatkan angka.
+Tapi ROUND() bukan termasuk agregat function
+*/
+-- Hanya sisakan 2 angka dibelakang koma
+SELECT ROUND(AVG(tuition_fee),2) AS rata_rata_biaya_kuliah FROM data_student;
+-- Tidak ada koma sama sekali
+SELECT ROUND(AVG(tuition_fee)) AS rata_rata_biaya_kuliah FROM data_student;
+
+/*
+MAX => mengambalikan nilai terbesar dari suatu kolom
+MIN => nilai terkecil
+SUM => jumlah total
+SELECT MAX/MIN/SUM(nama_coumn)
+FROM nama_table
+*/
+
+-- Menampilkan angka tertinggi dari kolom tuition_fee
+SELECT MAX(tuition_fee) AS spp_termahal FROM data_student;
+
+-- Menampilkan angka paling rendah di kolom tuition_fee
+SELECT MIN(tuition_fee) AS spp_termurah FROM data_student;
+
+-- Menampilkan jumlah total tuition_fee
+SELECT SUM(tuition_fee) AS jumlah_uang_spp FROM data_student;
+
+
+-- GROUPING ============================
+
+/*
+GROUP BY COUNT
+SELECT column_name, COUNT(column_name)
+FROM table_name
+GROUP BY column_name
+*/
+
+-- ada berapa siswa disetiap fakultas
+SELECT faculty, COUNT (*) FROM data_student GROUP BY faculty;
+-- 
+SELECT faculty, COUNT (*) AS jumlah_student FROM data_student GROUP BY faculty;
+
+
+/*
+AVG / MAX / MIN / SUM
+SELECT coumn_name, AVG/MAX/MIN/SUM(column_name)
+FROM table_name
+GROUP BY column_name;
+*/
+
+-- rata-rata biyaya  kuliah disetiap fakultas
+SELECT faculty, AVG(tuition_fee) AS rata_rata_biaya_kuliah FROM data_student GROUP BY faculty;
+SELECT faculty, ROUND(AVG(tuition_fee),2) AS rata_rata_biaya_kuliah FROM data_student GROUP BY faculty;
+
+-- menampilkan spp termalah disetiap fakultas
+SELECT faculty, MAX(tuition_fee) AS spp_termahal FROM data_student GROUP BY faculty;
+
+--menampilkan spp termurah disetiap fakultas
+SELECT faculty, MIN(tuition_fee) AS spp_termurah_tiap_fakultas FROM data_student GROUP BY faculty;
+
+-- pendapatan setiap fakultas dari total seluruh biyaya kuliah di fakultas tsb
+SELECT faculty, SUM(tuition_fee) AS total_pendapatan FROM data_student GROUP BY faculty;
+
+
+/*
+HAVING = untuk memfilter hasil berdasarkan kondisi tertentu
+SELECT column_name, AGGREGATE_FUNCTION(column_name)
+FROM table_name
+GROUP BY column_name
+HAVING condition
+*/
+
+
+-- filter diatas 10 jt
+SELECT faculty, SUM(tuition_fee) AS fakultas_diatas_10jt
+FROM data_student GROUP BY faculty HAVING SUM(tuition_fee) > 10000000;
+
+-- filter di atas 10 jt dengan fakultas berawalan huruf 'I'
+SELECT faculty, SUM(tuition_fee) AS fakultas_diatas_10jt
+FROM data_student WHERE faculty ILIKE 'i%'
+GROUP BY faculty HAVING SUM(tuition_fee) > 10000000;
+
+/*
+NORMALIZATION FORMS
+1. First Noemal Form (1NF)
+- Hanya memiliki kolom bernilai tunggal
+- Nilai yang disimpan dalam kolom harus dari domain yang sama
+- Semua kolom dalam tabel harus memiliki nama yang unik
+- Urutan penyimpanan data tidak harus urut
+
+2. Second Normal Form (2NF)
+- Harus sudah dalam First Normal Form (1NF)
+- Harus memiliki Primary Key
+- Seharusnya tidak memiliki Partial Depedency
+ (Ketika ada kolom yang tidak bergantung pada PK)
+
+*/
+
+/*
+RELATIONS
+ => Hubungan antara 2 tabel yang dimana 1 tabel memiliki Foreign Key yang
+ 	mereferensikan Primari Key dari tabel lainnya.
+Jenis-jenis relasi
+1. One To One
+	1 record dari salah satu tabel hanya dpt dihubungkan dg 1 record di tabel lainnya
+	contoh 1 TOKO hanya memiliki 1 SIUP
+2. One To Many
+	hubungan antara 2 tabel dimana stau record dari tabel pertama dpt dihubungkan
+	dg 1 atau lebih record dari tabel kedua dan satu record dar tabel ke 2
+	dpt dihubungkan dg satu atau lebih record dari tabel pertama
+3. Many To Many
+*/
+
+-- One To One
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+----------- DB relation
+
+-- ========================
+-- CREATE TABLES
+-- ========================
+
+CREATE TABLE mst_store (
+    id SERIAL PRIMARY KEY,
+    no_siup VARCHAR(50) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    address VARCHAR(200) NOT NULL,
+    phone VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE mst_product (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    price INT NOT NULL,
+    description VARCHAR(200) NOT NULL,
+    stock INTEGER NOT NULL,
+    store_id INTEGER NOT NULL REFERENCES mst_store(id)
+);
+
+CREATE TABLE mst_customer (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    address VARCHAR(200) NOT NULL,
+    phone VARCHAR(15) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE tx_transaction (
+    id SERIAL PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES mst_customer(id),
+    product_id INTEGER NOT NULL REFERENCES mst_product(id),
+    store_id INTEGER NOT NULL REFERENCES mst_store(id),
+    purchase_date DATE NOT NULL,
+    quantity INTEGER NOT NULL
+);
+
+-- ========================
+-- INSERT DUMMY DATA
+-- ========================
+
+-- 5 STORE
+INSERT INTO mst_store (no_siup, name, address, phone) VALUES
+('123//456/KPTSP-PK/I/2020', 'Toko Sumber Rejeki', 'Jl. Merdeka No. 1, Jakarta', '081234567890'),
+('124//457/KPTSP-PK/I/2020', 'Toko Maju Jaya', 'Jl. Sudirman No. 5, Bandung', '081298765432'),
+('125//458/KPTSP-PK/I/2020', 'Toko Berkah Abadi', 'Jl. Diponegoro No. 12, Surabaya', '081377788899'),
+('126//459/KPTSP-PK/I/2020', 'Toko Aman Sentosa', 'Jl. Ahmad Yani No. 8, Medan', '081355544433'),
+('127//460/KPTSP-PK/I/2020', 'Toko Prima Sejahtera', 'Jl. Gajah Mada No. 15, Yogyakarta', '081322211100');
+
+-- 15 PRODUCT
+INSERT INTO mst_product (name, price, description, stock, store_id) VALUES
+('Beras Premium 5kg', 75000, 'Beras kualitas super 5kg', 50, 1),
+('Gula Pasir 1kg', 15000, 'Gula pasir putih 1kg', 100, 1),
+('Minyak Goreng 2L', 28000, 'Minyak goreng sawit 2 liter', 80, 1),
+('Sabun Mandi', 5000, 'Sabun mandi wangi segar', 200, 2),
+('Shampoo 200ml', 12000, 'Shampoo anti ketombe 200ml', 150, 2),
+('Sikat Gigi', 6000, 'Sikat gigi lembut', 300, 2),
+('Mie Instan Goreng', 3500, 'Mie instan rasa ayam goreng', 500, 3),
+('Mie Instan Kuah', 3500, 'Mie instan rasa soto', 450, 3),
+('Kopi Bubuk 200g', 25000, 'Kopi bubuk robusta', 120, 3),
+('Teh Celup 50pcs', 12000, 'Teh celup aroma melati', 100, 4),
+('Susu UHT 1L', 18000, 'Susu UHT full cream', 90, 4),
+('Keju Slice 10pcs', 15000, 'Keju slice olahan', 60, 4),
+('Telur Ayam 1kg', 28000, 'Telur ayam kampung 1kg', 70, 5),
+('Mentega 200g', 18000, 'Mentega berkualitas', 50, 5),
+('Coklat Batangan', 10000, 'Coklat manis lezat', 40, 5);
+
+-- 5 CUSTOMER
+INSERT INTO mst_customer (name, address, phone, email) VALUES
+('Andi Saputra', 'Jl. Melati No. 3, Jakarta', '081111111111', 'andi@example.com'),
+('Budi Santoso', 'Jl. Mawar No. 7, Bandung', '082222222222', 'budi@example.com'),
+('Citra Dewi', 'Jl. Kenanga No. 10, Surabaya', '083333333333', 'citra@example.com'),
+('Dedi Pratama', 'Jl. Anggrek No. 2, Medan', '084444444444', 'dedi@example.com'),
+('Eka Putri', 'Jl. Flamboyan No. 5, Yogyakarta', '085555555555', 'eka@example.com');
+
+-- 7 TRANSACTIONS
+INSERT INTO tx_transaction (customer_id, product_id, store_id, purchase_date, quantity) VALUES
+(1, 1, 1, '2025-08-01', 2),
+(2, 4, 2, '2025-08-02', 5),
+(3, 7, 3, '2025-08-03', 10),
+(4, 10, 4, '2025-08-04', 3),
+(5, 13, 5, '2025-08-05', 4),
+(1, 2, 1, '2025-08-06', 1),
+(2, 8, 3, '2025-08-07', 6);
+
+
+
+
+
+-- -----------------------------------
+
+UPDATE data_student
+SET faculty = CASE  id
+WHEN 1 THEN 'Ilmu Komputer'
+WHEN 2 THEN 'Business'
+WHEN 3 THEN 'Ilmu Komputer'
+WHEN 4 THEN 'Ilmu Komputer'
+WHEN 8 THEN 'Business'
+WHEN 9 THEN 'Business'
+WHEN 16 THEN 'Ilmu Komputer'
+WHEN 17 THEN 'Kimia'
+WHEN 18 THEN 'Ilmu Komputer'
+END
+WHERE id IN(1, 2, 3, 4, 8, 9, 16, 17, 18);
+
+
+ALTER TABLE data_student ADD COLUMN faculty VARCHAR(30);
+SELECT * FROM data_student;
+
+
+
+
+
+
+
+
+
+

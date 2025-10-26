@@ -1,0 +1,151 @@
+CREATE TABLE mst_student(
+id SERIAL PRIMARY KEY,
+nim VARCHAR(30) NOT NULL,
+name VARCHAR(30) NOT NULL,
+major VARCHAR(30) NOT NULL,
+faculty VARCHAR(30) NOT NULL,
+address VARCHAR(40),
+entry_date DATE NOT NULL
+);
+
+SELECT * FROM mst_student
+WHERE EXTRACT(YEAR FROM entry_date) = 2022;
+
+-- bisa pake between juga
+SELECT * FROM mst_student
+WHERE EXTRACT(YEAR FROM entry_date) BETWEEN 2022 AND 2025;
+
+INSERT INTO mst_student (nim, name, major, faculty, address, entry_date)
+VALUES('105219089', 'Johan Sanggra', 'Ilmu Ekonomi', 'Ekonimi dan Bisnis', 'Depok', '2022/02/20'),
+('105219090', 'Indra Mahendra', 'Teknik Elektro', 'Sains dan Komputer', 'Jakarta', '2023/02/20'),
+('105219091', 'Yuris Kusuma', 'Matematika Murni', 'Matematika dan Fisika', 'Bandung', '2024/02/20');
+
+
+-- RENAME
+ALTER DATABASE exercises RENAME TO latihan;
+ALTER TABLE mst_student RENAME TO data_student;
+ALTER TABLE mst_student RENAME COLUMN address TO city;
+
+-- ADD COLUMN
+ALTER TABLE mst_student ADD COLUMN email VARCHAR(20) UNIQUE;
+ALTER TABLE mst_student ADD COLUMN gurame VARCHAR(10);
+
+-- DELETE COLUMN
+ALTER TABLE mst_student DROP COLUMN gurame;
+
+-- MENAMBAH BATASAN
+ALTER TABLE mst_student ADD CONSTRAINT unique_email UNIQUE(email);
+ALTER TABLE mst_student ADD CONSTRAINT unique_name UNIQUE(name);
+
+-- MENGHAPUS BATASAN
+ALTER TABLE mst_student DROP CONSTRAINT unique_name;
+
+-- SET NOTNULL
+ALTER TABLE mst_student ALTER COLUMN faculty SET NOT NULL;
+
+-- DELETE NOT NULL
+ALTER TABLE mst_student ALTER COLUMN faculty DROP NOT NULL;
+
+-- MODIFIKASI PANJANG DATA
+ALTER TABLE mst_student ALTER COLUMN nim TYPE VARCHAR(20);
+
+-- === UPDATE
+-- update all column
+UPDATE mst_student SET hobby = 'Swimming';
+
+-- Update by id this case user with id 1 or 2
+UPDATE mst_student SET hobby = 'Gym'
+WHERE id = 1 OR id = 2;
+
+-- 
+UPDATE mst_student SET email = CASE id
+WHEN 1 THEN 'rizal@gmail.com'
+WHEN 2 THEN 'johan@gmail.com'
+WHEN 3 THEN 'indra@gmail.com'
+WHEN 4 THEN 'yuris@gmail.com'
+END
+WHERE id IN(1, 2, 3, 4);
+
+-- hapus semua data pada table
+DELETE FROM mst_student
+
+-- hapus berdasarkan ID
+DELETE FROM mst_student WHERE id = 5;
+
+-- === [SELECT] === ---
+-- Menampilkan Nim Nama & Jurusan
+SELECT nim, name AS nama_mahasiswa, major AS jurusan FROM mst_student;
+-- Menampilkan semua data
+SELECT * FROM mst_student;
+
+
+-- == [OPERASI ARITMATIKA] == --
+
+ALTER TABLE mst_student ADD COLUMN tuition INTEGER;
+
+UPDATE mst_student SET tuition = CASE major
+WHEN 'Teknik Elektro' THEN 7_000_000
+WHEN 'Ilmu Komputer' THEN 10_000_000
+WHEN 'Ilmu Ekonomi' THEN 8_000_000
+WHEN 'Matematika Murni' THEN 7_800_000
+END
+WHERE major IN('Teknik Elektro', 'Ilmu Komputer', 'Ilmu Ekonomi', 'Matematika Murni');
+
+
+-- 
+ALTER TABLE mst_student ADD COLUMN entry_year INTEGER;
+
+UPDATE mst_student 
+SET entry_year = EXTRACT(YEAR FROM entry_date);
+
+-- Menghitung berapa lama siswa sudah berkuliah
+SELECT name, (2025-entry_year) AS spent_year,
+((2025-entry_year)*2) AS semester,
+entry_year FROM mst_student;
+
+
+-- Menampilkan nama sesuai Alfabet a-z
+SELECT * FROM mst_student ORDER BY name ASC;
+-- z-a
+SELECT * FROM mst_student ORDER BY name DESC;
+
+-- Tanggal join
+SELECT * FROM mst_student ORDER BY entry_date ASC;
+SELECT * FROM mst_student ORDER BY entry_date DESC;
+
+-- nama dan major
+SELECT * FROM mst_student ORDER BY name ASC, major DESC;
+
+-- orang depok
+SELECT * FROM mst_student WHERE city ILIKE 'depok';
+-- orang depok anak ilkom
+SELECT * FROM mst_student WHERE city ILIKE 'Depok' AND major ILIKE 'Ilmu Komputer';
+-- Orang depok, jakarta
+SELECT * FROM mst_student WHERE city ILIKE 'depok' OR city ILIKE 'jakarta';
+-- orang depok, bandung, jakarta
+SELECT * FROM mst_student WHERE LOWER(city) IN('depok', 'bandung', 'jakarta');
+
+-- angkatan diatas 2022
+SELECT * FROM mst_student WHERE entry_year > 2022;
+
+-- anak di bawah semester 6
+SELECT name, ((2025-entry_year)*2) AS semester, major FROM mst_student WHERE ((2025-entry_year)*2) < 6;
+
+-- anak semester 2
+SELECT name, ((2025-entry_year)*2) AS semester, major
+FROM mst_student WHERE ((2025-entry_year)*2) = 2;
+
+-- anak ilkmom semester 6
+SELECT name, ((2025-entry_year)*2) AS semester, major
+FROM mst_student WHERE ((2025-entry_year)*2) = 6 AND major ILIKE 'Ilmu Komputer';
+
+
+SELECT DISTINCT city FROM mst_student GROUP BY city;
+
+
+SELECT * FROM mst_student;
+
+
+SELECT DISTINCT city FROM mst_student;
+
+SELECT faculty, ROUND(AVG(tuition)) FROM mst_student GROUP BY faculty;

@@ -1,0 +1,146 @@
+CREATE TABLE customer(
+id SERIAL PRIMARY KEY,
+name VARCHAR(100),
+address TEXT,
+email VARCHAR(100) UNIQUE
+);
+
+CREATE TABLE product (
+id SERIAL PRIMARY KEY,
+product_name VARCHAR(100),
+price INTEGER,
+description TEXT
+);
+
+
+SELECT * FROM customer;
+SELECT * FROM product;
+
+CREATE TABLE transaction(
+id SERIAL PRIMARY KEY,
+transaction_date DATE,
+customer_id INTEGER REFERENCES customer(id);
+)
+
+
+
+CREATE TABLE product (
+    id SERIAL PRIMARY KEY,
+    product_name VARCHAR(150) NOT NULL,
+    price NUMERIC(12,2) NOT NULL CHECK (price >= 0),
+    description TEXT
+);
+
+DROP TABLE product;
+
+
+CREATE TABLE transaction (
+    id SERIAL PRIMARY KEY,
+    transaction_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    customer_id INT NOT NULL,
+    CONSTRAINT fk_transaction_customer
+        FOREIGN KEY (customer_id)
+        REFERENCES customer(id)
+        ON DELETE CASCADE
+);
+
+
+CREATE TABLE transaction_detail (
+    id SERIAL PRIMARY KEY,
+    transaction_id INT NOT NULL,
+    product_id INT NOT NULL,
+    price_sell NUMERIC(12,2) NOT NULL CHECK (price_sell >= 0),
+    CONSTRAINT fk_detail_transaction
+        FOREIGN KEY (transaction_id)
+        REFERENCES transaction(id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_detail_product
+        FOREIGN KEY (product_id)
+        REFERENCES product(id)
+        ON DELETE CASCADE
+);
+
+
+INSERT INTO customer (name, address, email) VALUES
+('Andi Saputra', 'Jl. Melati No.12, Jakarta', 'andi.saputra@example.com'),
+('Budi Santoso', 'Jl. Mawar No.8, Bandung', 'budi.santoso@example.com'),
+('Citra Lestari', 'Jl. Kenanga No.25, Surabaya', 'citra.lestari@example.com'),
+('Dewi Anggraini', 'Jl. Anggrek No.5, Yogyakarta', 'dewi.anggraini@example.com'),
+('Eko Pratama', 'Jl. Flamboyan No.10, Medan', 'eko.pratama@example.com');
+
+
+INSERT INTO product (product_name, price, description) VALUES
+('Buku Tulis A5', 5000, 'Buku tulis ukuran A5 isi 40 lembar'),
+('Pulpen Gel Hitam', 3000, 'Pulpen gel tinta hitam halus'),
+('Buku Gambar A4', 8000, 'Buku gambar ukuran A4 isi 20 lembar'),
+('Pensil Warna 12 Warna', 12000, 'Set pensil warna isi 12'),
+('Spidol Whiteboard', 7000, 'Spidol untuk papan tulis warna hitam');
+
+
+INSERT INTO transaction (transaction_date, customer_id) VALUES
+('2025-08-01', 1),
+('2025-08-02', 2),
+('2025-08-02', 3),
+('2025-08-03', 4),
+('2025-08-03', 5),
+('2025-08-04', 1),
+('2025-08-05', 2),
+('2025-08-05', 3),
+('2025-08-06', 4),
+('2025-08-06', 5);
+
+
+
+INSERT INTO transaction_detail (transaction_id, product_id, price_sell) VALUES
+(1, 1, 5000),
+(1, 2, 3000),
+(2, 3, 8000),
+(2, 1, 5000),
+(3, 4, 12000),
+(3, 2, 3000),
+(4, 5, 7000),
+(4, 3, 8000),
+(5, 1, 5000),
+(5, 4, 12000),
+(6, 2, 3000),
+(6, 5, 7000),
+(7, 3, 8000),
+(7, 1, 5000),
+(8, 4, 12000),
+(8, 5, 7000),
+(9, 2, 3000),
+(9, 3, 8000),
+(10, 1, 5000),
+(10, 5, 7000);
+
+
+
+
+SELECT * FROM customer;
+SELECT * FROM product;
+SELECT * FROM transaction;
+SELECT * FROM transaction_detail;
+
+
+
+
+SELECT * FROM customer WHERE name LIKE '%Sa%';
+SELECT COUNT(*) AS jumlah_transaksi FROM transaction;
+
+-- id transaction transaction date customer name
+
+SELECT t.id AS id_transaksi, t.transaction_date, c.name AS customer_name
+FROM transaction AS t
+JOIN cust
+
+
+
+
+
+
+SELECT product_name FROM product;
+
+
+
+
+
